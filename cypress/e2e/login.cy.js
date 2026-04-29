@@ -1,6 +1,9 @@
-describe('Login com usuário válido', () => {
-  it('Deve realizar login com sucesso', () => {
+describe('Página de login', () => {
+  beforeEach(() => {
     cy.visit('https://www.saucedemo.com/');
+  })
+  it('Login com usuário válido', () => {
+    
     cy.get('[data-test="username"]').type('standard_user');
     cy.get('[data-test="password"]').type('secret_sauce');
     cy.get('[data-test="login-button"]').click();
@@ -8,13 +11,32 @@ describe('Login com usuário válido', () => {
     cy.get('.inventory_list').should('be.visible');
   });
 
-  it.only('Não deve ser possível realizar login com senha inválida', () => {
-    cy.visit('https://www.saucedemo.com/');
+  it('Login com senha inválida', () => {
+    
     cy.get('[data-test="username"]').type('standar_user');
     cy.get('[data-test="password"]').type('senhaErrada');
-    cy.get('[data-test="login-button"]').click()
-    cy.get('[data-test="error"]').contains('Epic sadface: Username and password do not match any user in this service')
-      //.should('be.visible')
-      //.and('contain', 'Epic sadface: Username and password do not match any user in this service')
+    cy.get('[data-test="login-button"]').click();
+    cy.get('[data-test="error"]')
+      .should('be.visible')
+      .contains('Epic sadface: Username and password do not match any user in this service');
+
   });
+
+  it('Login com campos vazios', () => {
+   
+    cy.get('[data-test="login-button"]').click();
+    cy.get('[data-test="error"]')
+      .should('be.visible')
+      .contains('Epic sadface: Username is required');
+  });
+
+  it('Login com usuário bloqueado', () => {
+    cy.visit('https://www.saucedemo.com/');
+    cy.get('[data-test="username"]').type('locked_out_user');
+    cy.get('[data-test="password"]').type('secret_sauce');
+    cy.get('[data-test="login-button"]').click();
+    cy.get('[data-test="error"]')
+      .should('be.visible')
+      .contains('Epic sadface: Sorry, this user has been locked out.');
+  })
 });
